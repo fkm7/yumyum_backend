@@ -10,7 +10,6 @@ class DatabaseService {
   static final DatabaseService instance = DatabaseService._();
 
   /// The PostgreSQL connection instance.
-  ///
   /// `fly postgres attach` (and Heroku-style platforms) provision a database
   /// and expose it as a single `DATABASE_URL` secret, not as the discrete
   /// `DB_HOST`/`DB_PORT`/... vars used for local development. When present,
@@ -22,7 +21,6 @@ class DatabaseService {
   );
 
   /// Builds the endpoint to connect to.
-  ///
   /// `DATABASE_URL`, when set, is a full `postgres://user:pass@host:port/db`
   /// connection string — how Fly Postgres and similar platforms inject
   /// credentials — and takes priority over the discrete `DB_*` variables,
@@ -44,7 +42,7 @@ class DatabaseService {
     return Endpoint(
       host: uri.host,
       port: uri.hasPort ? uri.port : 5432,
-      database: uri.path.isEmpty ? 'yumyum_backend' : uri.path.substring(1),
+      database: uri.path.isEmpty ? 'delmer_backend' : uri.path.substring(1),
       username: userInfo.isNotEmpty && userInfo.first.isNotEmpty
           ? Uri.decodeComponent(userInfo.first)
           : 'farrukh',

@@ -12,4 +12,13 @@ abstract class OrderRepository {
 
   /// Persists [order] and returns it.
   Future<Order> create(Order order);
+
+  /// Persists [order], which redeems the offer with [Order.promoCode], and
+  /// returns it.
+  ///
+  /// The offer's usage limits are re-checked atomically with the insert, so
+  /// two concurrent orders cannot both take its last redemption. Returns
+  /// null, saving nothing, when the offer is gone, switched off, or its total
+  /// or per-user limit has been reached by the time the order is written.
+  Future<Order?> createRedeemingOffer(Order order);
 }

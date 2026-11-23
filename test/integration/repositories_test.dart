@@ -16,6 +16,7 @@ import 'package:yumyum_backend/features/catalog/infrastructure/postgres_product_
 import 'package:yumyum_backend/features/catalog/infrastructure/postgres_restaurant_repository.dart';
 import 'package:yumyum_backend/features/favorites/domain/favorite_repository.dart';
 import 'package:yumyum_backend/features/favorites/infrastructure/postgres_favorite_repository.dart';
+import 'package:yumyum_backend/features/offers/infrastructure/postgres_offer_repository.dart';
 import 'package:yumyum_backend/features/orders/domain/order.dart';
 import 'package:yumyum_backend/features/orders/infrastructure/postgres_order_repository.dart';
 
@@ -34,6 +35,7 @@ void main() {
   final orders = PostgresOrderRepository(database);
   final favorites = PostgresFavoriteRepository(database);
   final refreshTokens = PostgresRefreshTokenRepository(database);
+  final offers = PostgresOfferRepository(database);
 
   var counter = 0;
   String uniqueEmail() => 'test-${DateTime.now().microsecondsSinceEpoch}'
@@ -545,6 +547,84 @@ void main() {
 
     test('returns null for an unknown order id', () async {
       expect(await orders.findById('no-such-order'), isNull);
+    });
+  });
+
+  group('OfferRepository', () {
+    late String userId;
+
+    setUpAll(() async {
+      final user = await credentials.createAccount(
+        firstName: 'Offer',
+        lastName: 'Redeemer',
+        email: uniqueEmail(),
+        passwordHash: 'digest',
+      );
+      userId = user!.uid;
+    });
+
+    Future<Order?> redeem(String code) async {
+      final product = (await products.findById(1))!;
+      final line = OrderProduct.from(product, 1);
+      return orders.createRedeemingOffer(
+        Order(
+          id: 'itest-offer-${DateTime.now().microsecondsSinceEpoch}-'
+              '${counter++}',
+          userId: userId,
+          cost: line.subTotal,
+          status: 'received',
+          orderTime: DateTime.utc(2026, 11, 23, 12),
+          restaurantInfo: (await restaurants.findById(1))!.toJson(),
+          products: [line],
+          deliveryAddress: null,
+          courier: null,
+          paymentDetail: null,
+        ).withOffer(code, 1000),
+      );
+    }
+
+    test('lists live seeded offers and leaves out expired ones', () async {
+      final live = await offers.findLive(DateTime.utc(2026, 11, 23));
+      final codes = live.map((o) => o.promoCode);
+
+      expect(codes, containsAll(['WELCOME10', 'SAVE5000', 'BURGER20']));
+      expect(codes, isNot(contains('EXPIRED')));
+    });
+
+    test('reads an offer by promo code with typed columns', () async {
+      final offer = (await offers.findByPromoCode('EXPIRED'))!;
+
+      expect(offer.id, equals(4));
+      expect(offer.discountValue, equals(1000));
+      expect(offer.expiresAt, equals(DateTime.utc(2025, 2)));
+      expect(await offers.findByPromoCode('NOPE'), isNull);
+    });
+
+    test('round-trips the discount onto the order', () async {
+      final placed = (await redeem('SAVE5000'))!;
+      final found = (await orders.findById(placed.id))!;
+
+      expect(found.promoCode, equals('SAVE5000'));
+      expect(found.discount, equals(1000));
+      expect(found.subtotal, equals(placed.subtotal));
+      expect(found.cost, equals(placed.subtotal - 1000));
+    });
+
+    // WELCOME10 allows one use per user: the second must be refused inside
+    // the insert's transaction, and its usage must count only the first.
+    test('enforces the per-user limit when saving', () async {
+      final before = await offers.usage('WELCOME10', userId);
+
+      expect(await redeem('WELCOME10'), isNotNull);
+      expect(await redeem('WELCOME10'), isNull);
+
+      final after = await offers.usage('WELCOME10', userId);
+      expect(after.byUser, equals(before.byUser + 1));
+      expect(after.total, equals(before.total + 1));
+    });
+
+    test('refuses to redeem an unknown promo code', () async {
+      expect(await redeem('NOPE'), isNull);
     });
   });
 

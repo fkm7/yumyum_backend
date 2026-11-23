@@ -23,10 +23,10 @@ WORKDIR /app
 COPY --from=build /app/build/bin/server /app/bin/server
 COPY --from=build /app/public ./public
 
-# Migration runner and its SQL, so `/app/bin/migrate` can run in this image
-# (e.g. as a Fly release_command). Seeds are left out on purpose.
+# Migration runner with seeds included so the release_command can seed on deploy.
 COPY --from=build /app/build/bin/migrate /app/bin/migrate
 COPY --from=build /app/db/migrations ./db/migrations
+COPY --from=build /app/db/seeds ./db/seeds
 ENV DB_DIR=/app/db
 
 EXPOSE 8080

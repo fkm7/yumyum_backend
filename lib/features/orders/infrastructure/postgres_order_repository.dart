@@ -7,7 +7,8 @@ import 'package:yumyum_backend/features/orders/domain/order_repository.dart';
 
 const _columns = '''
   id, user_id, cost, status, order_time, restaurant_info, products,
-  address_id, delivery_address, courier, payment_method_id, payment_detail
+  address_id, delivery_address, courier, payment_method_id, payment_detail,
+  subtotal, discount, promo_code
 ''';
 
 /// PostgreSQL-backed [OrderRepository].
@@ -45,16 +46,66 @@ class PostgresOrderRepository implements OrderRepository {
   @override
   Future<Order> create(Order order) async {
     final db = await database.connection;
-    await db.execute(
+    await _insert(db, order);
+    return order;
+  }
+
+  @override
+  Future<Order?> createRedeemingOffer(Order order) async {
+    final code = order.promoCode;
+    if (code == null) {
+      throw ArgumentError.value(order.id, 'order', 'carries no promo code');
+    }
+    final db = await database.connection;
+    return db.runTx((tx) async {
+      // The row lock serialises every order redeeming this offer, so the
+      // counts read below cannot change before this transaction commits.
+      final offer = await tx.execute(
+        Sql.named(
+          'SELECT usage_limit, per_user_limit FROM offers '
+          'WHERE promo_code = @code AND is_active FOR UPDATE',
+        ),
+        parameters: {'code': code},
+      );
+      if (offer.isEmpty) return null;
+      final limits = offer.first.toColumnMap();
+
+      final used = await tx.execute(
+        Sql.named(
+          'SELECT count(*)::int AS total, '
+          'count(*) FILTER (WHERE user_id = @user_id)::int AS by_user '
+          'FROM orders WHERE promo_code = @code',
+        ),
+        parameters: {'code': code, 'user_id': order.userId},
+      );
+      final counts = used.first.toColumnMap();
+
+      final usageLimit = limits['usage_limit'] as int?;
+      final perUserLimit = limits['per_user_limit'] as int?;
+      if (usageLimit != null && (counts['total'] as int) >= usageLimit) {
+        return null;
+      }
+      if (perUserLimit != null && (counts['by_user'] as int) >= perUserLimit) {
+        return null;
+      }
+
+      await _insert(tx, order);
+      return order;
+    });
+  }
+
+  Future<void> _insert(Session session, Order order) async {
+    await session.execute(
       Sql.named('''
         INSERT INTO orders
           (id, user_id, cost, status, order_time, restaurant_info, products,
            address_id, delivery_address, courier, payment_method_id,
-           payment_detail)
+           payment_detail, subtotal, discount, promo_code)
         VALUES
           (@id, @user_id, @cost, @status, @order_time, @restaurant_info::jsonb,
            @products::jsonb, @address_id, @delivery_address::jsonb, NULL,
-           @payment_method_id, @payment_detail::jsonb)
+           @payment_method_id, @payment_detail::jsonb, @subtotal, @discount,
+           @promo_code)
       '''),
       parameters: {
         'id': order.id,
@@ -74,8 +125,10 @@ class PostgresOrderRepository implements OrderRepository {
         'payment_detail': order.paymentDetail == null
             ? null
             : jsonEncode(order.paymentDetail),
+        'subtotal': order.subtotal,
+        'discount': order.discount,
+        'promo_code': order.promoCode,
       },
     );
-    return order;
   }
 }

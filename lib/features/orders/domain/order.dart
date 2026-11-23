@@ -134,7 +134,10 @@ class Order {
     required this.paymentDetail,
     this.addressId,
     this.paymentMethodId,
-  });
+    this.discount = 0,
+    this.promoCode,
+    double? subtotal,
+  }) : subtotal = subtotal ?? cost + discount;
 
   /// Builds an [Order] from a database column map.
   factory Order.fromMap(Map<String, dynamic> map) {
@@ -153,6 +156,9 @@ class Order {
       courier: map['courier'] as Map<String, dynamic>?,
       paymentMethodId: map['payment_method_id'] as String?,
       paymentDetail: map['payment_detail'] as Map<String, dynamic>?,
+      subtotal: (map['subtotal'] as num?)?.toDouble(),
+      discount: (map['discount'] as num?)?.toDouble() ?? 0,
+      promoCode: map['promo_code'] as String?,
     );
   }
 
@@ -162,8 +168,17 @@ class Order {
   /// Identifier of the user who placed the order.
   final String? userId;
 
-  /// Total cost of the order.
+  /// What the customer pays: [subtotal] minus [discount].
   final double cost;
+
+  /// Sum of the line items, before any discount.
+  final double subtotal;
+
+  /// Amount taken off by [promoCode]; 0 when none was used.
+  final double discount;
+
+  /// The promo code of the offer this order redeemed, if any.
+  final String? promoCode;
 
   /// Fulfilment status.
   final String status;
@@ -198,12 +213,35 @@ class Order {
   /// Payment details snapshot, if any.
   final Map<String, dynamic>? paymentDetail;
 
+  /// This order with [discount] taken off by the offer redeemed with
+  /// [code].
+  Order withOffer(String code, double discount) => Order(
+        id: id,
+        userId: userId,
+        subtotal: subtotal,
+        discount: discount,
+        promoCode: code,
+        cost: subtotal - discount,
+        status: status,
+        orderTime: orderTime,
+        restaurantInfo: restaurantInfo,
+        products: products,
+        addressId: addressId,
+        deliveryAddress: deliveryAddress,
+        courier: courier,
+        paymentMethodId: paymentMethodId,
+        paymentDetail: paymentDetail,
+      );
+
   /// The JSON representation of this order.
   ///
   /// [orderTime] is serialised to ISO-8601 here rather than at each call site.
   Map<String, dynamic> toJson() => {
         'id': id,
         'cost': cost,
+        'subtotal': subtotal,
+        'discount': discount,
+        'promo_code': promoCode,
         'status': status,
         'order_time': orderTime.toIso8601String(),
         'restaurant_info': restaurantInfo,

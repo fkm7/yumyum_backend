@@ -2,6 +2,8 @@ import 'package:uuid/uuid.dart';
 import 'package:yumyum_backend/features/addresses/application/address_service.dart';
 import 'package:yumyum_backend/features/catalog/domain/product_repository.dart';
 import 'package:yumyum_backend/features/catalog/domain/restaurant_repository.dart';
+import 'package:yumyum_backend/features/offers/application/offer_service.dart';
+import 'package:yumyum_backend/features/offers/domain/offer.dart';
 import 'package:yumyum_backend/features/orders/domain/build_order.dart';
 import 'package:yumyum_backend/features/orders/domain/cart_item.dart';
 import 'package:yumyum_backend/features/orders/domain/order.dart';
@@ -50,6 +52,15 @@ class OrderRejected extends PlaceOrderResult {
   final OrderBuildFailure reason;
 }
 
+/// The promo code does not apply to this order; [reason] says why.
+class OrderOfferRejected extends PlaceOrderResult {
+  /// Constructs an [OrderOfferRejected].
+  const OrderOfferRejected(this.reason);
+
+  /// Why the code was refused.
+  final OfferRejection reason;
+}
+
 /// Places and reads a user's orders.
 class OrderService {
   /// Constructs an [OrderService].
@@ -59,6 +70,7 @@ class OrderService {
     required ProductRepository products,
     required AddressService addresses,
     required PaymentMethodService paymentMethods,
+    required OfferService offers,
     Uuid uuid = const Uuid(),
     DateTime Function() now = DateTime.now,
   })  : _orders = orders,
@@ -66,6 +78,7 @@ class OrderService {
         _products = products,
         _addresses = addresses,
         _paymentMethods = paymentMethods,
+        _offers = offers,
         _uuid = uuid,
         _now = now;
 
@@ -74,6 +87,7 @@ class OrderService {
   final ProductRepository _products;
   final AddressService _addresses;
   final PaymentMethodService _paymentMethods;
+  final OfferService _offers;
   final Uuid _uuid;
   final DateTime Function() _now;
 
@@ -94,12 +108,15 @@ class OrderService {
   /// it.
   ///
   /// [paymentMethodId] is optional: cash-on-delivery orders have none.
+  /// [promoCode], when given, must apply or the order is not placed: a
+  /// customer who typed a code expects the discount, not a full-price order.
   Future<PlaceOrderResult> place({
     required String userId,
     required int restaurantId,
     required List<CartItem> items,
     required String addressId,
     String? paymentMethodId,
+    String? promoCode,
   }) async {
     final address = await _addresses.find(userId, addressId);
     if (address == null) return const OrderAddressNotFound();
@@ -128,8 +145,45 @@ class OrderService {
     );
 
     return switch (result) {
-      OrderBuilt(:final order) => OrderPlaced(await _orders.create(order)),
+      OrderBuilt(:final order) when promoCode == null =>
+        OrderPlaced(await _orders.create(order)),
+      OrderBuilt(:final order) => await _placeWithOffer(
+          order,
+          userId: userId,
+          restaurantId: restaurantId,
+          promoCode: promoCode!,
+        ),
       final OrderBuildFailure failure => OrderRejected(failure),
     };
+  }
+
+  Future<PlaceOrderResult> _placeWithOffer(
+    Order order, {
+    required String userId,
+    required int restaurantId,
+    required String promoCode,
+  }) async {
+    Future<OfferQuote> quote() => _offers.quote(
+          userId: userId,
+          promoCode: promoCode,
+          restaurantId: restaurantId,
+          subtotal: order.subtotal,
+        );
+
+    final applied = await quote();
+    if (applied is OfferRejected) return OrderOfferRejected(applied.reason);
+    applied as OfferApplied;
+
+    final saved = await _orders.createRedeemingOffer(
+      order.withOffer(applied.offer.promoCode, applied.discount),
+    );
+    if (saved != null) return OrderPlaced(saved);
+
+    // Another order took the code's last redemption (or it was switched off)
+    // between the check and the insert; ask again for the precise reason.
+    final retry = await quote();
+    return OrderOfferRejected(
+      retry is OfferRejected ? retry.reason : const OfferUsageLimitReached(),
+    );
   }
 }

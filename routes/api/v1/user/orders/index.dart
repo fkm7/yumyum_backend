@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dart_frog/dart_frog.dart';
 import 'package:yumyum_backend/features/auth/presentation/authenticated_user.dart';
+import 'package:yumyum_backend/features/offers/presentation/offer_rejection_response.dart';
 import 'package:yumyum_backend/features/orders/application/order_service.dart';
 import 'package:yumyum_backend/features/orders/domain/build_order.dart';
 import 'package:yumyum_backend/features/orders/domain/cart_item.dart';
@@ -77,12 +78,21 @@ Future<Response> _createOrder(RequestContext context) async {
     );
   }
 
+  final promoCode = body['promoCode'];
+  if (promoCode != null && (promoCode is! String || promoCode.trim().isEmpty)) {
+    return Response.json(
+      statusCode: 422,
+      body: {'error': 'promoCode must be a non-empty string'},
+    );
+  }
+
   final result = await context.read<OrderService>().place(
         userId: context.read<AuthenticatedUser>().uid,
         restaurantId: restaurantId,
         items: requested,
         addressId: addressId,
         paymentMethodId: paymentMethodId as String?,
+        promoCode: promoCode as String?,
       );
 
   // Exhaustive over the sealed results: a new failure mode added to the
@@ -105,6 +115,7 @@ Future<Response> _createOrder(RequestContext context) async {
         body: {'error': 'Restaurant not found'},
       ),
     OrderRejected(:final reason) => _rejected(reason),
+    OrderOfferRejected(:final reason) => offerRejectionResponse(reason),
   };
 }
 

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:dart_frog/dart_frog.dart';
-import 'package:yumyum_backend/core/db/database_service.dart';
 
+import 'package:yumyum_backend/core/db/database_service.dart';
 import 'package:yumyum_backend/features/account/application/account_deletion_service.dart';
 import 'package:yumyum_backend/features/account/application/profile_service.dart';
 import 'package:yumyum_backend/features/account/infrastructure/local_photo_storage.dart';
@@ -31,6 +31,8 @@ import 'package:yumyum_backend/features/catalog/infrastructure/postgres_product_
 import 'package:yumyum_backend/features/catalog/infrastructure/postgres_restaurant_repository.dart';
 import 'package:yumyum_backend/features/favorites/application/favorites_service.dart';
 import 'package:yumyum_backend/features/favorites/infrastructure/postgres_favorite_repository.dart';
+import 'package:yumyum_backend/features/offers/application/offer_service.dart';
+import 'package:yumyum_backend/features/offers/infrastructure/postgres_offer_repository.dart';
 import 'package:yumyum_backend/features/orders/application/order_service.dart';
 import 'package:yumyum_backend/features/orders/infrastructure/postgres_order_repository.dart';
 import 'package:yumyum_backend/features/payments/application/payment_method_service.dart';
@@ -57,6 +59,7 @@ Middleware appProviders() {
       .use(provider<ProfileService>((_) => _profiles))
       .use(provider<AddressService>((_) => _addressService))
       .use(provider<PaymentMethodService>((_) => _paymentMethods))
+      .use(provider<OfferService>((_) => _offers))
       .use(provider<OrderService>((_) => _orderService))
       .use(provider<FavoritesService>((_) => _favoritesService))
       .use(provider<CredentialService>((_) => _credentials))
@@ -84,12 +87,14 @@ final _profiles = ProfileService(
 final _addressService = AddressService(PostgresAddressRepository(_database));
 final _paymentMethods =
     PaymentMethodService(PostgresPaymentRepository(_database));
+final _offers = OfferService(PostgresOfferRepository(_database));
 final _orderService = OrderService(
   orders: PostgresOrderRepository(_database),
   restaurants: _restaurants,
   products: _products,
   addresses: _addressService,
   paymentMethods: _paymentMethods,
+  offers: _offers,
 );
 final _favoritesService = FavoritesService(
   favorites: PostgresFavoriteRepository(_database),
