@@ -127,51 +127,51 @@ INSERT INTO products (
 ) VALUES
   -- Burger House (1) – Burgers & Sides
   (1,  1, 1, 25000.0, 'available', 'Classic Burger',       'Классический бургер',      'Klassik burger',          '/assets/products/classic_burger.jpg',    'Beef patty with lettuce, tomato, and cheese',          '250g'),
-  (2,  1, 1, 35000.0, 'available', 'Double Smash Burger',  'Двойной смэш бургер',      'Ikki qatlamli burger',    '/assets/products/double_burger.jpg',     'Two smashed beef patties with special sauce',          '350g'),
-  (3,  1, 9, 12000.0, 'available', 'Crispy Fries',         'Хрустящая картошка',       'Qovurilgan kartoshka',    '/assets/products/fries.jpg',             'Golden crispy french fries',                           '150g'),
+  (2,  1, 1, 35000.0, 'available', 'Double Smash Burger',  'Двойной смэш бургер',      'Ikki qatlamli burger',    '/assets/products/double_smash_burger.jpg',     'Two smashed beef patties with special sauce',          '350g'),
+  (3,  1, 9, 12000.0, 'available', 'Crispy Fries',         'Хрустящая картошка',       'Qovurilgan kartoshka',    '/assets/products/crispy_fries.jpg',             'Golden crispy french fries',                           '150g'),
   (16, 1, 1, 42000.0, 'available', 'Truffle Mushroom Burger', 'Бургер с трюфельными грибами', 'Trüfelli qo''ziqorin burgeri', '/assets/products/ribeye_burger.jpg', 'Beef patty with sautéed mushrooms and truffle aioli', '300g'),
   (17, 1, 7, 15000.0, 'available', 'Chocolate Shake',      'Шоколадный милкшейк',      'Shokoladli milkshake',    '/assets/products/chocolate_lava_cake.jpg', 'Thick and creamy chocolate milkshake',               '400ml'),
 
   -- Pizza Palace (2) – Pizza & Salads
-  (4,  2, 2, 45000.0, 'available', 'Margherita Pizza',     'Пицца Маргарита',          'Margarita pizza',         '/assets/products/margherita.jpg',        'Classic tomato sauce with fresh mozzarella',           '500g'),
-  (5,  2, 2, 55000.0, 'available', 'Pepperoni Pizza',      'Пицца Пепперони',          'Pepperoni pizza',         '/assets/products/pepperoni.jpg',         'Loaded with spicy pepperoni slices',                   '550g'),
-  (6,  2, 4, 15000.0, 'available', 'Caesar Salad',         'Салат Цезарь',             'Sezar salati',            '/assets/products/caesar.jpg',            'Romaine lettuce with caesar dressing and croutons',    '200g'),
+  (4,  2, 2, 45000.0, 'available', 'Margherita Pizza',     'Пицца Маргарита',          'Margarita pizza',         '/assets/products/margherita_pizza.jpg',        'Classic tomato sauce with fresh mozzarella',           '500g'),
+  (5,  2, 2, 55000.0, 'available', 'Pepperoni Pizza',      'Пицца Пепперони',          'Pepperoni pizza',         '/assets/products/pepperoni_pizza.jpg',         'Loaded with spicy pepperoni slices',                   '550g'),
+  (6,  2, 4, 15000.0, 'available', 'Caesar Salad',         'Салат Цезарь',             'Sezar salati',            '/assets/products/caesar_salad.jpg',            'Romaine lettuce with caesar dressing and croutons',    '200g'),
   (18, 2, 2, 60000.0, 'available', 'BBQ Chicken Pizza',    'Пицца BBQ с курицей',      'BBQ tovuqli pizza',       '/assets/products/bbq_chicken_pizza.jpg', 'Grilled chicken, BBQ sauce, red onion, and cheddar',   '550g'),
-  (19, 2, 4, 18000.0, 'available', 'Greek Salad',          'Греческий салат',          'Grek salati',             '/assets/products/caesar.jpg',            'Tomatoes, cucumber, olives, feta, and oregano',        '220g'),
+  (19, 2, 4, 18000.0, 'available', 'Greek Salad',          'Греческий салат',          'Grek salati',             '/assets/products/greek_salad.jpg',            'Tomatoes, cucumber, olives, feta, and oregano',        '220g'),
 
   -- Sushi World (3) – Sushi & Soups
   (7,  3, 3, 35000.0, 'available', 'Salmon Roll',          'Ролл с лососем',           'Salmon roll',             '/assets/products/salmon_roll.jpg',       'Fresh salmon with cucumber and avocado',               '300g'),
   (8,  3, 3, 40000.0, 'available', 'Dragon Roll',          'Ролл Дракон',              'Dragon roll',             '/assets/products/dragon_roll.jpg',       'Shrimp tempura topped with avocado',                   '320g'),
-  (9,  3, 8, 28000.0, 'available', 'Miso Soup',            'Мисо суп',                 'Miso sho''rva',           '/assets/products/miso.jpg',              'Traditional Japanese miso soup with tofu',             '350ml'),
-  (20, 3, 3, 38000.0, 'available', 'Tuna Sashimi',         'Сашими из тунца',          'Tunets sashimi',          '/assets/products/tuna_roll.jpg',         'Premium bluefin tuna, thinly sliced',                  '180g'),
+  (9,  3, 8, 28000.0, 'available', 'Miso Soup',            'Мисо суп',                 'Miso sho''rva',           '/assets/products/miso_soup.jpg',              'Traditional Japanese miso soup with tofu',             '350ml'),
+  (20, 3, 3, 38000.0, 'available', 'Tuna Sashimi',         'Сашими из тунца',          'Tunets sashimi',          '/assets/products/tuna_sashimi.jpg',         'Premium bluefin tuna, thinly sliced',                  '180g'),
   (21, 3, 9, 20000.0, 'available', 'Edamame',              'Эдамаме',                  'Edamame',                 '/assets/products/edamame.jpg',           'Steamed salted edamame pods',                          '200g'),
 
   -- Grill Master (4) – Burgers & Sides
   (10, 4, 1, 30000.0, 'available', 'Ribeye Burger',        'Бургер Рибай',             'Ribay burger',            '/assets/products/ribeye_burger.jpg',     'Grilled ribeye patty with smoked cheddar',             '300g'),
-  (11, 4, 1, 22000.0, 'available', 'BBQ Bacon Burger',     'Бургер БАРБЕКЮ с беконом', 'BBQ bekonli burger',      '/assets/products/bbq_burger.jpg',        'Beef patty with bacon and barbecue sauce',             '280g'),
+  (11, 4, 1, 22000.0, 'available', 'BBQ Bacon Burger',     'Бургер БАРБЕКЮ с беконом', 'BBQ bekonli burger',      '/assets/products/bbq_bacon_burger.jpg',        'Beef patty with bacon and barbecue sauce',             '280g'),
   (12, 4, 9, 14000.0, 'available', 'Onion Rings',          'Луковые кольца',           'Piyoz halqalari',         '/assets/products/onion_rings.jpg',       'Crispy battered onion rings',                          '150g'),
-  (22, 4, 6, 85000.0, 'available', 'Ribeye Steak 300g',    'Стейк Рибай 300г',         'Ribay steak 300g',        '/assets/products/ribeye_burger.jpg',     'Prime cut, cooked to your preference',                 '300g'),
+  (22, 4, 6, 85000.0, 'available', 'Ribeye Steak 300g',    'Стейк Рибай 300г',         'Ribay steak 300g',        '/assets/products/ribeye_steak.jpg',     'Prime cut, cooked to your preference',                 '300g'),
   (23, 4, 7, 22000.0, 'available', 'Chocolate Lava Cake',  'Шоколадный фонтан',        'Shokoladli lava tort',    '/assets/products/chocolate_lava_cake.jpg', 'Warm chocolate cake with a molten centre',           '180g'),
 
   -- Napoli Pizzeria (5) – Pizza & Sides
   (13, 5, 2, 48000.0, 'available', 'Quattro Formaggi',     'Кватро Формаджи',          'Quattro Formaggi',        '/assets/products/quattro_formaggi.jpg',  'Four-cheese pizza with a crispy crust',                '500g'),
-  (14, 5, 2, 52000.0, 'available', 'Diavola Pizza',        'Пицца Дьявола',            'Diavola pizza',           '/assets/products/diavola.jpg',           'Spicy salami with chili-infused oil',                  '520g'),
+  (14, 5, 2, 52000.0, 'available', 'Diavola Pizza',        'Пицца Дьявола',            'Diavola pizza',           '/assets/products/diavola_pizza.jpg',           'Spicy salami with chili-infused oil',                  '520g'),
   (15, 5, 9, 18000.0, 'available', 'Garlic Bread',         'Чесночный хлеб',           'Sarimsoqli non',          '/assets/products/garlic_bread.jpg',      'Toasted baguette with garlic butter',                  '200g'),
   (24, 5, 7, 25000.0, 'available', 'Tiramisu',             'Тирамису',                 'Tiramisu',                '/assets/products/tiramisu.jpg',          'Classic Italian dessert with mascarpone and espresso', '180g'),
-  (25, 5, 4, 16000.0, 'available', 'Caprese Salad',        'Салат Капрезе',            'Kaprese salati',          '/assets/products/caesar.jpg',            'Fresh tomatoes, mozzarella, and basil with olive oil', '200g'),
+  (25, 5, 4, 16000.0, 'available', 'Caprese Salad',        'Салат Капрезе',            'Kaprese salati',          '/assets/products/caprese_salad.jpg',            'Fresh tomatoes, mozzarella, and basil with olive oil', '200g'),
 
   -- Tokyo Sushi Bar (6) – Sushi & Soups
   (26, 6, 3, 32000.0, 'available', 'Spicy Tuna Roll',      'Острый ролл с тунцом',     'O''tkir tunets roll',     '/assets/products/tuna_roll.jpg',         'Tuna and sriracha mayo, topped with sesame seeds',     '280g'),
-  (27, 6, 3, 36000.0, 'available', 'Philadelphia Roll',    'Ролл Филадельфия',         'Filadelfiya roll',        '/assets/products/salmon_roll.jpg',       'Cream cheese, salmon, and cucumber',                   '300g'),
-  (28, 6, 8, 25000.0, 'available', 'Ramen',                'Рамен',                    'Ramen',                   '/assets/products/miso.jpg',              'Rich pork broth with noodles, egg, and chashu',        '500ml'),
-  (29, 6, 3, 44000.0, 'available', 'Rainbow Roll',         'Радужный ролл',            'Kamalak roll',            '/assets/products/dragon_roll.jpg',       'California roll topped with assorted sashimi',         '340g'),
-  (30, 6, 9, 18000.0, 'available', 'Gyoza',                'Гёдза',                    'Gyoza',                   '/assets/products/dim_sum.jpg',           'Pan-fried Japanese dumplings with dipping sauce',      '200g'),
+  (27, 6, 3, 36000.0, 'available', 'Philadelphia Roll',    'Ролл Филадельфия',         'Filadelfiya roll',        '/assets/products/philadelphia_roll.jpg',       'Cream cheese, salmon, and cucumber',                   '300g'),
+  (28, 6, 8, 25000.0, 'available', 'Ramen',                'Рамен',                    'Ramen',                   '/assets/products/ramen.jpg',              'Rich pork broth with noodles, egg, and chashu',        '500ml'),
+  (29, 6, 3, 44000.0, 'available', 'Rainbow Roll',         'Радужный ролл',            'Kamalak roll',            '/assets/products/rainbow_roll.jpg',       'California roll topped with assorted sashimi',         '340g'),
+  (30, 6, 9, 18000.0, 'available', 'Gyoza',                'Гёдза',                    'Gyoza',                   '/assets/products/gyoza.jpg',           'Pan-fried Japanese dumplings with dipping sauce',      '200g'),
 
   -- Cheesy Slice (7) – Pizza & Desserts
   (31, 7, 2, 50000.0, 'available', 'Cheese Explosion',     'Пицца Сырной взрыв',       'Pishloq portlash pizza',  '/assets/products/quattro_formaggi.jpg',  'Six types of melted cheese on a thick crust',          '550g'),
   (32, 7, 2, 47000.0, 'available', 'BBQ Chicken Pizza',    'Пицца BBQ с курицей',      'BBQ tovuqli pizza',       '/assets/products/bbq_chicken_pizza.jpg', 'Smoky BBQ base, grilled chicken, and jalapeños',       '540g'),
-  (33, 7, 7, 20000.0, 'available', 'Cheesecake Slice',     'Чизкейк',                  'Chizkeyk',                '/assets/products/tiramisu.jpg',          'New York-style cheesecake with berry compote',         '160g'),
-  (34, 7, 9, 12000.0, 'available', 'Mozzarella Sticks',    'Моцарелла стики',          'Motsarella stiklar',      '/assets/products/onion_rings.jpg',       'Fried mozzarella sticks with marinara sauce',          '180g'),
+  (33, 7, 7, 20000.0, 'available', 'Cheesecake Slice',     'Чизкейк',                  'Chizkeyk',                '/assets/products/cheesecake.jpg',          'New York-style cheesecake with berry compote',         '160g'),
+  (34, 7, 9, 12000.0, 'available', 'Mozzarella Sticks',    'Моцарелла стики',          'Motsarella stiklar',      '/assets/products/mozzarella_sticks.jpg',       'Fried mozzarella sticks with marinara sauce',          '180g'),
 
   -- Bangkok Garden (8) – Thai (Soups, Salads, Sides)
   (35, 8, 8, 32000.0, 'available', 'Tom Yum Soup',         'Суп Том Ям',               'Tom yum sho''rvasi',      '/assets/products/tom_yum.jpg',           'Classic Thai hot-and-sour prawn soup',                 '400ml'),
